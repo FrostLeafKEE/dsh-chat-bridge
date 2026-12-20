@@ -407,3 +407,10 @@ interface ArchiveRepository {
 - 这些上限限制本插件的页脚占用，不承诺任意窗口高度、其他页脚插件和宿主工具共同存在时，项目列表始终具有某个固定最小高度。两张列表和外层容器可以各自滚动；拖动分界线、整体折叠及持久化布局偏好不在本次改动中。
 - 无新脚本、订阅、计时器、依赖、数据格式、错误码或账号持久化行为。包版本、诊断构建号和中英 UI 标记统一为 1.0.1；诊断继续识别 1.0.0 与 alpha.5–12，旧构建号保留可用于版本不一致提示。未应用附件中的登录快照补丁。
 - 小窗口、长列表、键盘焦点、浅深色与 macOS 的实际布局仍待实机验收，见 MANUAL-CHECKS.md 的 L3。
+
+## 27. 本地适配 DSH 0.3.0-rc.4（保持 1.0.1 版本号）
+
+- 移除桌面布局注入：`installDesktopLayout` 及其 `installFixedModeSwitch`、`createModePicker` 和全 body 的 `MutationObserver`/`ResizeObserver` 不再被客户端入口调用。插件不再向宿主的 `[data-slot="main"]`、`main.conversation` 根节点或侧栏新会话按钮附近插入任何节点，也不再读取宿主 DOM 来定位控件。这是为修复在 0.3.x 下因反复插入/移除节点导致的界面持续抖动。
+- “聊天区 / 工作区”切换改由 `ChatBridgePanel` 在自己的 React 面板 header 内渲染（`.dshcb-modes` / `.dshcb-mode`）。进入聊天区仍走 `controller.openChatPanel()`，返回工作区仍走 `controller.returnToWork()` → `layout.selectPanel(null)`，不创建或修改会话。宿主侧进入聊天区继续使用公开的 `sidebar.footer.action` 入口 `ChatEntry`。
+- Host 端重复导入/幂等重试的 `host.inspect` 阶段不再调用已在 0.3.x 移除的 `sessionController.inspect(sessionId, signal)`；改用 `sessionPersistence.open(sessionId, 'read', { signal })`、`reader.read(0, undefined, { signal })` 与 `reader.header.cwd` 读取已存事件和 cwd。回执校验、标题保留与 `host.readback` 逻辑不变。
+- 数据格式、错误码、收据和导入语义不变；未改版本号与 `engines.dsh` 声明（本 profile 通过 1.0.1 的精确版本豁免加载）。验证：typecheck、lint、build 通过；更新两条受行为变化影响的测试后，20 个测试文件 / 191 个用例全部通过。合成测试与静态核对不代替真实 Desktop 的视觉与交互验收。

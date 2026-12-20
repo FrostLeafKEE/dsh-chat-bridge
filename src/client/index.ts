@@ -6,12 +6,12 @@
  *  - a keyed entry in the `main` slot (`dsh-chat-bridge`) holding the chat panel;
  *  - an entry in the `sidebar.footer.action` list holding the sidebar "Chat"
  *    button and archive tools, which live under the project area;
- *  - one resident mode switch aligned across the Chat and Conversation panels;
+ *  - a "Chat / Work" mode switch rendered inside this panel's own header;
  *  - its own locale namespace and a single plugin-owned stylesheet.
  *
  * Everything registered here is owned by this fiber: `slots.register` and
  * `slots.inject` install their disposers through the caller's context, and the
- * controller, desktop additions and stylesheet are released by `ctx.effect`, so
+ * controller and stylesheet are released by `ctx.effect`, so
  * disabling the plugin removes the panel, the button, the style tag and the
  * subscriptions with no residue.
  *
@@ -49,7 +49,6 @@ import { downloadTextFile } from './download'
 import { DICTIONARIES, NS } from './locales'
 import { ChatBridgeController, defaultRequestId } from './state/controller'
 import { installStyles } from './styles/install'
-import { installDesktopLayout } from './desktop-layout'
 
 /** Main-panel id; deliberately not the reserved `conversation` key. */
 export const PANEL_ID = 'dsh-chat-bridge' as MainPanelId
@@ -97,7 +96,6 @@ export async function apply(ctx: ClientContext): Promise<void> {
     newRequestId: defaultRequestId,
   })
   ctx.effect(() => () => { controller.dispose() }, 'dsh-chat-bridge: controller')
-  ctx.effect(() => installDesktopLayout(ctx, controller, carrier), 'dsh-chat-bridge: desktop chrome')
 
   // `slots.inject` waits for the parent's declaration, so activation order
   // between this plugin and the layout/sidebar shells does not matter.
