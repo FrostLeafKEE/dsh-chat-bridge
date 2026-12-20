@@ -23,7 +23,6 @@ async function fixture() {
     }) },
     workspaceRegistry: { get: vi.fn(() => workspace) },
     sessionController: {
-      inspect: vi.fn(async () => ({ events, meta: { cwd: workspace.path } })),
       resolveAgent: vi.fn(async () => ({ agent: { session: {} } })),
       rename: vi.fn(async (input: { title: string }) => ({ title: input.title })),
     },
@@ -67,7 +66,9 @@ describe('native history publication', () => {
     expectOk(first)
     expectOk(await run())
     expect(services.agents.create).toHaveBeenCalledOnce()
-    expect(services.sessionController.inspect).toHaveBeenCalledOnce()
+    // Retry reads the existing session through the public persistence handle
+    // (one read for inspection, one readback) instead of sessionController.inspect.
+    expect(services.sessionPersistence.open).toHaveBeenCalledTimes(3)
   })
   it('rejects reuse of a request id with a different source snapshot', async () => {
     const { run, request, services } = await fixture()

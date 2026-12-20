@@ -88,10 +88,12 @@ function renderPanel(controller: ChatBridgeController): string {
 }
 
 describe('ChatBridgePanel', () => {
-  it('reserves a seat for the resident switch and keeps archives out of the web canvas', () => {
+  it('renders the in-panel mode switch and keeps archives out of the web canvas', () => {
     const html = renderPanel(makeController())
     expect(html).toContain('Chat area')
-    expect(html).toContain('dshcb-mode-seat')
+    expect(html).toContain('dshcb-modes')
+    expect(html).toContain('Workspace')
+    expect(html).not.toContain('dshcb-mode-seat')
     expect(html).not.toContain('Imported history')
     expect(html).not.toContain('role="dialog"')
   })

@@ -52,3 +52,10 @@ Adopted the submitted sidebar cap idea in the source stylesheet: the entire chat
 This bounds the plugin's footer contribution without altering host layout. It adds no resize handle, collapse preference, account storage, runtime listeners or dependencies. The supplied login-copying patch was reviewed separately and was not adopted. Installation guides and distribution names now use 1.0.1; the prior 1.0.0 release remains a historical baseline.
 
 2026-10-12: the sidebar source build passed declaration compilation and Host/Client bundling. Release preparation uses a fresh build and package audit, recorded in RELEASE-1.0.1.md. No tests were added or run for this change; real Desktop small-window, long-list, keyboard-focus and macOS checks remain pending (MANUAL-CHECKS.md L3).
+
+## 12. Local DSH 0.3.0-rc.4 adaptation — 2026-12-20
+
+- `src/client/index.ts` no longer calls `installDesktopLayout`; the native-chrome MutationObserver/ResizeObserver, fixed mode switch and sidebar mode picker are no longer bundled into the runtime path. They mutated React-managed host trees and caused continuous workspace jitter under 0.3.x.
+- `src/client/components/ChatBridgePanel.tsx` now renders the Chat/Work mode buttons inside its own header (`.dshcb-modes`); return-to-work remains `layout.selectPanel(null)`. Host entry remains the public `sidebar.footer.action` slot.
+- `src/host/history-service.ts`: the `host.inspect` retry branch reads existing events/cwd through `sessionPersistence.open(..., 'read')` instead of the removed `sessionController.inspect`.
+- Verification: typecheck, lint, build pass; after updating two tests that asserted the removed seat and inspect call, vitest passes 191/191 across 20 files. Package version stays 1.0.1 (local profile uses the exact-version exemption). Real Desktop visual/interaction acceptance still to be confirmed by the user.

@@ -162,11 +162,14 @@ export class HistoryService extends TypertRemoteService {
     let titleNeeded = false
     if (sessions.get(sessionId) !== undefined || stored !== undefined) {
       progress.stage = 'host.inspect'
-      const observed = await sessionController.inspect(sessionId, signal)
+      // DSH 0.3.x removed sessionController.inspect; read the same persisted
+      // events and header through the public persistence handle instead.
+      await using reader = await sessionPersistence.open(sessionId, 'read', { signal })
+      const observed = await reader.read(0, undefined, { signal })
       const prior = existingReceipt(observed.events, request, identity)
       if (!prior.ok) return prior
       receipt = prior.value
-      if (receipt === undefined || observed.meta.cwd !== workspace.path) return errCode('WORK_IMPORT_FAILED', 'existing session is not this history import')
+      if (receipt === undefined || reader.header.cwd !== workspace.path) return errCode('WORK_IMPORT_FAILED', 'existing session is not this history import')
       // A retry must not replace a title the user has changed since the import.
       titleNeeded = !observed.events.some(event => event.type === 'session/title')
     } else {

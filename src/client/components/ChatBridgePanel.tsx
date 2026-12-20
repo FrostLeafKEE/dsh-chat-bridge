@@ -71,10 +71,16 @@ export function ChatBridgePanel({ t, controller, carrier }: ChatBridgePanelProps
 
   return (
     <div className="dshcb-root" data-dsh-chat-bridge="panel" data-dshcb-chrome={chrome}>
-      <div className="dshcb-mode-seat" data-chrome={chrome} aria-hidden="true" />
       <header className="dshcb-header">
         <h2 className="dshcb-title" id={headingId}>{t('panel.title')}</h2>
         <span className="dshcb-badge">{t('panel.basicBadge')}</span>
+        {/* Rendered inside this panel's own React tree: no host DOM is modified. */}
+        <div className="dshcb-modes" role="group" aria-label={t('mode.group')}>
+          <button type="button" className="dshcb-mode" aria-pressed="true" title={t('mode.chatHint')}
+            onClick={() => { controller.openChatPanel() }}>{t('mode.chatArea')}</button>
+          <button type="button" className="dshcb-mode" aria-pressed="false" title={t('mode.workHint')}
+            onClick={() => { controller.returnToWork() }}>{t('mode.workspace')}</button>
+        </div>
         <span className="dshcb-spacer" />
         {carrier === undefined ? null : <WebChatActions t={t} carrier={carrier}
           captureDisabled={state.capture !== undefined || state.draft !== undefined || state.work !== undefined || state.transferSettings !== undefined}
