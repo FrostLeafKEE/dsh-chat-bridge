@@ -1,13 +1,13 @@
 # macOS 安装与适配
 
-当前包：**dsh-chat-bridge 1.0.1**。目标宿主：官方 **DeepSeek Harness Desktop 0.2.0-rc.2**。插件为 JavaScript，同一个 tgz 用于 Apple Silicon（arm64）与 Intel（x64）；使用与你的 Mac 对应的官方 Desktop。
+当前包：**dsh-chat-bridge 1.2.0-beta.1**。目标宿主：官方 **DeepSeek Harness Desktop 0.3.0-rc.4 / 0.3.0-rc.5 / 0.4.0-rc.1**。插件为 JavaScript，同一个 tgz 用于 Apple Silicon（arm64）与 Intel（x64）；使用与你的 Mac 对应的官方 Desktop。
 
 本版完成源码适配与分享包构建；尚未在 Mac 实机运行。用户已确认此前 Windows 版本能顺利转工作，这不表示 macOS、重启持久性或后续模型上下文已逐项验收。
 
 ## 1. 使用 Mac 分享包
 
 1. 先打开一次官方 DeepSeek Harness，完成初始化，再按 **⌘Q 完全退出**。点击红色关闭按钮只会隐藏窗口，后台仍运行。
-2. 解压 `dsh-chat-bridge-1.0.1-macos.zip`，保留里面的所有文件在同一个文件夹。
+2. 解压 `dsh-chat-bridge-1.2.0-beta.1-macos.zip`，保留里面的所有文件在同一个文件夹。
 3. 在终端进入解压目录，运行：
 
 ```sh
@@ -24,10 +24,10 @@
 
 ```sh
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
-  plugin --profile desktop add "$PWD/dsh-chat-bridge-1.0.1.tgz"
+  plugin --profile desktop add "$PWD/dsh-chat-bridge-1.2.0-beta.1.tgz"
 ```
 
-安装后重新打开 Desktop，在侧栏进入“聊天区”。同一 `.tgz` 也可以直接使用上面的 CLI 命令安装；不需要安装助手。
+安装后重新打开 Desktop，在侧栏进入“网页聊天”。同一 `.tgz` 也可以直接使用上面的 CLI 命令安装；不需要安装助手。
 
 这些脚本不要求另装 Node、Python 或 Homebrew，不调用 sudo、不自动关闭应用。插件注册交给宿主 CLI 处理；不编辑 `.app`、`app.asar`、应用签名或 profile 配置文件。官方 CLI 可能需要联网安装包依赖；这不涉及模型调用。
 
@@ -50,7 +50,7 @@
 - 网页载体继续使用公开 Desktop Browser lease，原生历史导入沿用已交付的 Host seed/Typert/Workspace/Session 接口。工作区路径来自宿主 registry，在 Mac 上由宿主处理 POSIX 路径，没有 Windows 路径转换。
 - 登录仅承诺同次应用运行中的网页分区复用。Windows 的网页登录、档案与工作区不会自动搬到 Mac；手动导出的插件档案可在 Mac 重新导入，目标工作区需要在 Mac 选择。
 
-新会话快捷键仍使用宿主现有规则，进入工作模式；聊天模式下点击“新会话”进入网页新聊天。没有新增覆盖宿主的全局快捷键。
+“新会话”与快捷键继续由宿主管理。网页端另有“新网页聊天”。没有新增覆盖宿主的全局快捷键。
 
 ## 4. Mac 实机需要确认的结果
 

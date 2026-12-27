@@ -6,7 +6,7 @@
 
 - 来源：DeepSeek Harness, `packages/client/web/src/platform.ts`
 - 上游许可：MIT
-- 上游版本：`0.2.0-rc.2`，提交 `639ed015397290b3745d163aafe02ffee4aa3f84`
+- 核对版本为 `dsh-v0.3.0-rc.4` 和 `dsh-v0.4.0-rc.1`
 - 位置：`build/platform-externals.ts` 中的 `PLATFORM_MODULES` 与 `PRELOADED_CLIENT_EXTERNALS`
 - 说明：这两个常量是宿主冻结模块表的规格。本插件必须按同名同序复述它们，才能正确地把共享依赖留作 external。构建期**不会**从 DSH checkout 读取该文件；DSH 基线升级时需要人工核对。
 

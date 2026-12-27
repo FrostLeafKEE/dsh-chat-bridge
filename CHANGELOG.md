@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0-beta.1 (prerelease)
+
+- Target Desktop 0.3.0-rc.4, 0.3.0-rc.5 and 0.4.0-rc.1. Use the public session data and query services for history import.
+- Distinguish Web chat from native chat mode. Keep the native New Session button and shortcut intact.
+- Start with history collapsed, support resizing and pause hidden reads. Release the replacement guest after retry.
+- Keep login on the official page within the host-managed temporary browser partition.
+
 ## 1.0.1 — 2026-10-12
 
 - Cap the sidebar chat section at 30vh, its web list at 15vh and local archives at 12vh, with internal scrolling and overridable CSS variables.

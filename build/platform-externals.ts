@@ -4,8 +4,8 @@
  * these specifiers as external `require()` calls and inline everything else.
  *
  * Provenance: this list is a verbatim copy of `PLATFORM_MODULES` and
- * `PRELOADED_CLIENT_EXTERNALS` from the DeepSeek Harness repository at commit
- * 639ed015397290b3745d163aafe02ffee4aa3f84 (release 0.2.0-rc.2):
+ * `PRELOADED_CLIENT_EXTERNALS` from the DeepSeek Harness repository at release tags
+ * dsh-v0.3.0-rc.4 and dsh-v0.4.0-rc.1:
  *   - packages/client/web/src/platform.ts
  * DeepSeek Harness is MIT licensed; see THIRD_PARTY_NOTICES.md. The file is
  * not imported from the DSH checkout at build time — this project builds
@@ -18,6 +18,7 @@
 /** Baseline module-table rows every dynamic client bundle resolves against. */
 export const PLATFORM_MODULES = [
   'react', 'react/jsx-runtime', 'react-dom', 'react-dom/client', '@deepseek-ai/cordis',
+  'zod', '@tanstack/react-virtual',
   '@deepseek-ai/dsh-client-store',
   '@deepseek-ai/dsh-client-ui-slots',
   '@deepseek-ai/dsh-client-ui-primitives',

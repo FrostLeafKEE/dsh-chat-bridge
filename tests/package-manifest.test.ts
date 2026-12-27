@@ -48,7 +48,7 @@ describe('package identity', () => {
     // The name has not been checked against the public registry, so the package
     // must not be publishable by accident.
     expect(MANIFEST.private).toBe(true)
-    expect(MANIFEST.engines?.dsh).toBe('0.2.0-rc.2')
+    expect(MANIFEST.engines?.dsh).toBe('0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1')
   })
 
   it('keeps the lockfile dependency set free of workspace ranges', () => {

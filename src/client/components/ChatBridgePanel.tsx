@@ -79,6 +79,7 @@ export function ChatBridgePanel({ t, controller, carrier }: ChatBridgePanelProps
         {carrier === undefined ? null : <WebChatActions t={t} carrier={carrier}
           captureDisabled={state.capture !== undefined || state.draft !== undefined || state.work !== undefined || state.transferSettings !== undefined}
           quickEnabled={state.transferPreference?.quickEnabled === true}
+          onImport={() => { controller.openImport() }}
           onReview={() => { void controller.captureWebConversation(true) }}
           onSettings={() => { void controller.openTransferSettings() }}
           onCapture={() => { void controller.captureWebConversation() }} />}

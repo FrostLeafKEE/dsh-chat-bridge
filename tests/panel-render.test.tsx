@@ -75,7 +75,7 @@ function makeController(repository: ArchiveRepository = new MemoryArchiveReposit
  */
 const frameworkSeats = {
   usePanelInfo: () => ({ activePanelId: null }),
-} as unknown as Pick<ChatBridgePanelProps, 'usePanelInfo'>
+} as unknown as Pick<ChatBridgePanelProps, 'usePanelInfo' | 'useWorkspaceAccess' | 'useDocumentPortal' | 'useDocumentViewport'>
 
 /**
  * Render the panel to static HTML. Hooks require a real render pass, so the
@@ -90,7 +90,7 @@ function renderPanel(controller: ChatBridgeController): string {
 describe('ChatBridgePanel', () => {
   it('reserves a seat for the resident switch and keeps archives out of the web canvas', () => {
     const html = renderPanel(makeController())
-    expect(html).toContain('Chat area')
+    expect(html).toContain('Web chat')
     expect(html).toContain('dshcb-mode-seat')
     expect(html).not.toContain('Imported history')
     expect(html).not.toContain('role="dialog"')
@@ -209,15 +209,15 @@ describe('ChatEntry', () => {
     const wide = renderToStaticMarkup(
       <ChatEntry t={makeT()} controller={controller} wide {...frameworkSeats} />,
     )
-    expect(wide).toContain('>Chat<')
+    expect(wide).toContain('>Web chat<')
     expect(wide).toContain('>1<')
-    expect(wide).toContain('aria-label="Chat area"')
+    expect(wide).toContain('aria-label="Web chat"')
 
     const rail = renderToStaticMarkup(
       <ChatEntry t={makeT()} controller={controller} wide={false} {...frameworkSeats} />,
     )
-    expect(rail).not.toContain('>Chat<')
-    expect(rail).toContain('aria-label="Chat area"')
-    expect(rail).toContain('title="Open the chat area (1 local archives)"')
+    expect(rail).not.toContain('>Web chat<')
+    expect(rail).toContain('aria-label="Web chat"')
+    expect(rail).toContain('title="Open Web chat (1 local archives)"')
   })
 })

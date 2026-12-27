@@ -12,13 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/tag/v1.0.1">Download v1.0.1</a> ·
+  <a href="https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/tag/v1.2.0-beta.1">Download v1.2.0-beta.1</a> ·
+  <a href="https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/tag/v1.0.1">Legacy v1.0.1</a> ·
   <a href="#installation">Installation</a> ·
   <a href="./docs/COMPATIBILITY.md">Compatibility</a> ·
   <a href="./LICENSE">MIT License</a>
 </p>
 
-> The banner is a feature illustration. This is an independent community plugin targeting **DeepSeek Harness Desktop 0.2.0-rc.2**.
+> **1.2.0-beta.1** targets DSH Desktop 0.3.0-rc.4, 0.3.0-rc.5 and 0.4.0-rc.1. Web chat opens chat.deepseek.com separately from the native DSH chat mode. This is a community plugin. The banner is illustrative.
 
 ## From chat to work
 
@@ -26,7 +27,7 @@ Discuss an idea, analyze a problem, or plan a solution in DeepSeek web chat. The
 
 | Feature | Experience |
 | --- | --- |
-| Chat / Work switch | A shared control at the top of the main area lets you return to the existing work session. |
+| Web chat / Work switch | A shared control at the top of the main area lets you return to the existing work session. |
 | Embedded official web chat | Sign in, open existing conversations, and continue chatting within DSH. |
 | Web history sidebar | Loaded website conversations appear below projects. Search titles, open a conversation, refresh, or load more. |
 | One-click import | After reviewing the scope, selecting a workspace, and enabling quick transfer, later clicks import automatically. |
@@ -38,12 +39,12 @@ Web chat runs through the official website. Importing history creates a session 
 
 ## Installation
 
-Download a package from the [v1.0.1 release](https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/tag/v1.0.1). This patch caps the sidebar chat section and scrolls overflowing content inside it.
+Check the version in About first. Download the beta for your platform below. The example assumes you placed them in Downloads. The v1.0.1 link above is for Desktop 0.2.0-rc.2.
 
 | Platform | File | Status |
 | --- | --- | --- |
-| Windows | `dsh-chat-bridge-1.0.1.tgz` | Work import was confirmed in earlier versions; the web list and height patch still need Desktop validation. |
-| macOS Apple Silicon / Intel | `dsh-chat-bridge-1.0.1-macos.zip` | Source adaptation and packaging are complete; not tested on a Mac. |
+| Windows | [`dsh-chat-bridge-1.2.0-beta.1.tgz`](https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/download/v1.2.0-beta.1/dsh-chat-bridge-1.2.0-beta.1.tgz) | Desktop validation pending |
+| macOS Apple Silicon / Intel | [`dsh-chat-bridge-1.2.0-beta.1-macos.zip`](https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/download/v1.2.0-beta.1/dsh-chat-bridge-1.2.0-beta.1-macos.zip) | Source adaptation and packaging are complete; not tested on a Mac. |
 
 ### Windows
 
@@ -51,11 +52,11 @@ Launch official DSH once to initialize it, then fully quit it, including the tra
 
 ```powershell
 $dsh = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd'
-$package = Join-Path $env:USERPROFILE 'Downloads\dsh-chat-bridge-1.0.1.tgz'
+$package = Join-Path $env:USERPROFILE 'Downloads\dsh-chat-bridge-1.2.0-beta.1.tgz'
 & $dsh plugin --profile desktop add $package
 ```
 
-Adjust paths for a custom installation or download location and confirm the package exists there, then reopen DSH. The same `add` command updates the plugin. Use the desktop application's bundled CLI to manage the `desktop` profile. The release includes `SHA256SUMS-1.0.1.txt`.
+Adjust paths for a custom installation or download location and confirm the package exists there, then reopen DSH. The same `add` command updates the plugin. Use the desktop application's bundled CLI to manage the `desktop` profile. The release includes [`SHA256SUMS-1.2.0-beta.1.txt`](https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/download/v1.2.0-beta.1/SHA256SUMS-1.2.0-beta.1.txt).
 
 ### macOS
 
@@ -75,18 +76,18 @@ The installer uses the CLI inside the selected `.app`. No additional Node, Pytho
 
 ## Usage
 
-1. Select the chat area above New Session, or use the Chat entry near the bottom of the sidebar.
+1. Click **Web chat** at the bottom of the sidebar to open the website and expand history. You can also switch above **New Session** and expand history using the sidebar arrow.
 2. Sign in on the embedded official website and expand its sidebar. DSH’s **Web conversations** section mirrors the loaded list automatically. Click a title to open it, search titles, or use **Load more from the webpage**.
 3. Click **Turn into work**, review the captured text, select an existing workspace, and accept the scope and context notices.
 4. Confirm to save the source and create a work session containing the imported history. Enter your next task directly; there is no need to send the history again.
 5. Enable remembering the destination and one-click transfer to import with one click next time. **Review before converting** and **Transfer settings** remain available.
 
-The Chat / Work control only navigates between surfaces. Your work session and input draft remain available when you return. Work history is not automatically uploaded to the website. Use **Import history** and **Manage archives** in the sidebar for manual imports and exports.
+The Web chat / Work control only navigates between surfaces. Your work session and input draft remain available when you return. Work history is not automatically uploaded to the website. Expand the sidebar history section for **Import history** and **Manage archives**. If the webpage build is unsupported, choose **Import manually** in the info menu.
 
 ## Current scope
 
-- **The sidebar reads loaded titles and links every three seconds.** Collapsed groups and unloaded entries may be missing; the count is the loaded count. List metadata is kept only for this run. Message contents are saved only on explicit import or transfer. Sign-out, loading failure, or unsupported markup clears the list with a notice.
-- **v1.0.1 sidebar height patch:** the chat section is capped at 30% of the viewport height; web conversations and imported history have separate 15% / 12% limits and scroll internally. Small-window, keyboard-focus and macOS layout acceptance is pending.
+- **The expanded sidebar reads loaded titles and links every three seconds while the page is ready.** Collapsed groups and unloaded entries may be missing; the count is the loaded count. List metadata is kept only for this run. Message contents are saved only on explicit import or transfer. Sign-out, loading failure, or unsupported markup clears the list with a notice.
+- History starts collapsed. Drag its upper edge to resize from 18% to 45% of window height, subject to a tighter cap in short windows. Double-click to reset to 30%. Keyboard controls include ↑, ↓, Home, End and Enter. Polling pauses when collapsed or the document is hidden.
 
 - **Capture covers the currently rendered branch and is marked partial.** Unrendered messages in long conversations, other branches, and attachment contents are not automatically retrieved. Review the preview when completeness matters.
 - Capture supports a verified frontend build. Website changes, active generation, unsent drafts, or changing content stop the transfer with a notice.
@@ -115,7 +116,7 @@ Uninstalling does not automatically delete local archives or imported work sessi
 
 ## Development
 
-Use Node `^22.19.0 || >=24.0.0` and npm with the committed lockfile.
+Use Node `^24.22.3 || >=26.13.1` and npm with the committed lockfile.
 
 ```sh
 git clone https://github.com/FrostLeafKEE/dsh-chat-bridge.git
@@ -128,7 +129,7 @@ python scripts/pack-macos.py
 
 Source, tests, fixtures, and packaging scripts are kept in the repository. Dependencies, `lib/`, caches, and `dist/` build artifacts are excluded from Git; downloadable packages live in GitHub Releases.
 
-See the [1.0.1 patch review](./docs/RELEASE-1.0.1.md) for build and package checks. No tests were added or run for this patch. The historical v1.0.0 review passed **191 tests across 20 files**, type checking, lint and builds; see the [1.0.0 review](./docs/RELEASE-1.0.0.md). Synthetic DOM, service doubles and package checks do not replace Electron or macOS acceptance testing.
+Run `npm run verify` for code checks and synthetic cases. Sign-in, real conversation imports and macOS installation require [desktop validation](./docs/MANUAL-CHECKS.md).
 
 ## License and credits
 

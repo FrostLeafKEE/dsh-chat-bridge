@@ -12,11 +12,13 @@ export interface WebHistoryState {
 export interface WebHistoryPort {
   getSnapshot(): WebHistoryState
   subscribe(listener: () => void): () => void
+  setVisible(visible: boolean): void
   refresh(more?: boolean): Promise<void>
 }
 export class WebHistoryMonitor implements WebHistoryPort {
   private state: WebHistoryState = { phase: 'paused', items: [], refreshing: false, loadingMore: false }
   private listeners = new Set<() => void>()
+  private visible = true
   private active = false
   private disposed = false
   private abort: AbortController | undefined
@@ -35,6 +37,15 @@ export class WebHistoryMonitor implements WebHistoryPort {
   }
   pause(phase: 'paused' | 'loading' | 'unavailable', clear = true): void {
     this.active = false
+    this.stopPolling(phase, clear)
+  }
+  setVisible(visible: boolean): void {
+    if (this.disposed || visible === this.visible) return
+    this.visible = visible
+    if (!visible) this.stopPolling('paused', true)
+    else if (this.active) void this.refresh()
+  }
+  private stopPolling(phase: 'paused' | 'loading' | 'unavailable', clear: boolean): void {
     this.abort?.abort()
     this.abort = undefined
     if (this.timer !== undefined) clearTimeout(this.timer)
@@ -47,7 +58,7 @@ export class WebHistoryMonitor implements WebHistoryPort {
     void this.refresh()
   }
   async refresh(more = false): Promise<void> {
-    if (!this.active || this.disposed || this.abort !== undefined) return
+    if (!this.visible || !this.active || this.disposed || this.abort !== undefined) return
     if (this.timer !== undefined) clearTimeout(this.timer)
     const abort = new AbortController()
     this.abort = abort
@@ -66,7 +77,7 @@ export class WebHistoryMonitor implements WebHistoryPort {
     } finally {
       if (this.abort === abort) {
         this.abort = undefined
-        if (this.active && !this.disposed) this.timer = setTimeout(() => { void this.refresh() }, more ? 800 : 3000)
+        if (this.visible && this.active && !this.disposed) this.timer = setTimeout(() => { void this.refresh() }, more ? 800 : 3000)
       }
     }
   }

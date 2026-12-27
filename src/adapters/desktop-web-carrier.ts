@@ -73,6 +73,7 @@ class DesktopWebCarrier implements PresentedWebCarrier {
   private lease: string | undefined
   private lifetime: AbortController | undefined
   private offOpen: (() => void) | undefined
+  private mountRevision = 0
   private generation = 0
   private captureRevision = 0
   private disposed = false
@@ -117,6 +118,17 @@ class DesktopWebCarrier implements PresentedWebCarrier {
 
   mount(host: HTMLElement): () => void {
     if (this.disposed) return () => {}
+    // A retry replaces the guest, but the same React mount still owns it.
+    const revision = ++this.mountRevision
+    this.startGuest(host)
+    return () => {
+      if (revision !== this.mountRevision || this.disposed) return
+      this.mountRevision++
+      this.detach()
+    }
+  }
+
+  private startGuest(host: HTMLElement): void {
     this.detach()
     this.host = host
     const generation = this.generation
@@ -125,7 +137,6 @@ class DesktopWebCarrier implements PresentedWebCarrier {
       this.patch({ phase: 'starting', url: this.pending })
       void this.acquire(host, generation)
     }
-    return () => { if (this.current(host, generation)) this.detach() }
   }
 
   private async acquire(host: HTMLElement, generation: number): Promise<void> {
@@ -233,7 +244,7 @@ class DesktopWebCarrier implements PresentedWebCarrier {
     this.captureRevision++
     if (this.disposed) return
     if (this.host === undefined) return
-    if (this.element === undefined) { const host = this.host; this.mount(host); return }
+    if (this.element === undefined || !this.ready) { this.startGuest(this.host); return }
     this.loadPending()
   }
 

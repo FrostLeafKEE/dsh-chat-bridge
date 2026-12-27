@@ -14,7 +14,7 @@
 
 1. Client 重新查询真实 workspace registry，读取并验证源档案。
 2. 插件自有 `dshChatBridge/importHistory` Remote 接收限额内的全文，Host 独立核对结构、指纹和原始文本与规范化历史的一致性。
-3. 以 `session-dsh-chat-bridge-history-${requestId}` 确定 ID 创建原生 Agent，通过公开 `agents.create({ seed })` 与当前默认 preset 的 `mount` 配置工具环境。
+3. 以 `session-dsh-chat-bridge-history-${requestId}` 确定 ID 创建原生 Agent，由 `sessionData.create(id, meta, { seed, signal })` 创建会话数据，再交给 `agents.createFromData`，沿用宿主默认预设和模型选择。重试通过 `sessionQuery.readSession` 校验来源和工作目录。
 4. seed 使用标准事件：turn/start（1）→ step/start（1/1）→ 空 system head（1/1）→ 插件来源 user/message → step/end（1/1）→ turn/end（1/completed）。系统消息必须处于已开始的步骤中，即使内容为空；它仍是模型 surface 的首节点，供下一次正常请求填入真实系统提示。封闭的边界只记录上下文导入，driver 创建后没有待执行的导入任务，下一轮编号从其后开始。
 5. 一个插件来源 user/message 同时携带：模型可读取的 quoted JSON、界面展示的原角色分节、完整来源快照、请求摘要和收据。没有 request/header、request/context、assistant/attempt、assistant/message、工具或用量事件，不捏造历史模型执行，也不驱动模型。
 6. 将会话挂到目标 workspace、设置标题、等待 Session flush；随后打开 persistence 的只读 handle，核对完整源快照和模型上下文。

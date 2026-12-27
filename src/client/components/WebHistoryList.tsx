@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { PresentedWebCarrier } from '../../adapters/desktop-web-carrier'
 import type { ChatBridgeController } from '../state/controller'
 import { errorText, type Translate } from '../presentation'
@@ -12,7 +12,19 @@ export function WebHistoryList({ t, carrier, controller }: {
   const guest = useSyncExternalStore(carrier.subscribe, carrier.getSnapshot, carrier.getSnapshot)
   const [search, setSearch] = useState('')
   const [shown, setShown] = useState(50)
-  const matching = state.items.filter(item => item.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
+  useEffect(() => {
+    const update = (): void => carrier.history.setVisible(!document.hidden)
+    document.addEventListener('visibilitychange', update)
+    update()
+    return () => {
+      document.removeEventListener('visibilitychange', update)
+      carrier.history.setVisible(false)
+    }
+  }, [carrier])
+  const matching = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase()
+    return query === '' ? state.items : state.items.filter(item => item.title.toLocaleLowerCase().includes(query))
+  }, [state.items, search])
   const blocked = carrier.capability.state !== 'available'
   const ready = state.phase === 'ready'
   return <div className="dshcb-sidebar-web-history">

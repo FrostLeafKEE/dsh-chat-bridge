@@ -3,13 +3,15 @@ import { createHash, randomUUID } from 'node:crypto'
 import type { Context } from '@deepseek-ai/cordis'
 import { TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type {} from '@deepseek-ai/dsh-typert-registry'
-import type {} from '@deepseek-ai/dsh-agent'
+import { installModelSelection } from '@deepseek-ai/dsh-agent'
+import type {} from '@deepseek-ai/dsh-session-query'
+import type {} from '@deepseek-ai/dsh-session-data'
 import type {} from '@deepseek-ai/dsh-agent-default-model'
 import type {} from '@deepseek-ai/dsh-agent-preset-registry'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
 import type {} from '@deepseek-ai/dsh-session-persistence'
 import type { SessionEvent, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { MessageId } from '@deepseek-ai/dsh-llm/brand'
+import type { MessageId } from '@deepseek-ai/dsh-llm'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace'
 import type {} from '@deepseek-ai/dsh-workspace'
 import type { ChatSnapshot, WorkImportReceipt } from '../shared/contracts'
@@ -95,6 +97,15 @@ function existingReceipt(events: readonly SessionEvent[], request: HistoryImport
   return ok(undefined)
 }
 
+// 0.3 stores the path on the workspace. 0.4 resolves the default environment.
+function workspacePath<E>(
+  registry: { get(id: WorkspaceId): unknown; environments?: { mainDirectory(id: E): string } },
+  workspace: { path: string } | { defaultEnvironmentId: E },
+): string | undefined {
+  return 'defaultEnvironmentId' in workspace
+    ? registry.environments?.mainDirectory(workspace.defaultEnvironmentId) : workspace.path
+}
+
 export class HistoryService extends TypertRemoteService {
   /** Keep lifecycle ownership at the plugin fiber, outside per-call Context rebinding. */
   private readonly runtime: { ctx: Context }
@@ -156,17 +167,25 @@ export class HistoryService extends TypertRemoteService {
     progress.stage = 'host.workspace'
     const workspace = workspaceRegistry.get(request.workspaceId as WorkspaceId)
     if (workspace === undefined) return errCode('WORK_IMPORT_FAILED', 'registered workspace required')
+    const cwd = workspacePath(workspaceRegistry, workspace)
+    if (!cwd) return errCode('WORK_IMPORT_FAILED', 'workspace directory unavailable')
+    const stillCurrent = (): boolean => workspaceRegistry.get(workspace.id) === workspace
+      && workspacePath(workspaceRegistry, workspace) === cwd
     const sessionId = historySessionId(request.requestId) as SessionId
     const stored = await sessionPersistence.stat(sessionId, { signal })
     let receipt: WorkImportReceipt | undefined
     let titleNeeded = false
     if (sessions.get(sessionId) !== undefined || stored !== undefined) {
       progress.stage = 'host.inspect'
-      const observed = await sessionController.inspect(sessionId, signal)
+      const query = ctx.get('sessionQuery')
+      if (query === undefined) return errCode('WORK_HISTORY_SERVICE_UNAVAILABLE', 'session query unavailable',
+        { detail: { service: 'sessionQuery' } })
+      const observed = await query.readSession(sessionId)
+      if (canceled()) return errCode('WORK_IMPORT_CANCELED', 'history import canceled during inspection')
       const prior = existingReceipt(observed.events, request, identity)
       if (!prior.ok) return prior
       receipt = prior.value
-      if (receipt === undefined || observed.meta.cwd !== workspace.path) return errCode('WORK_IMPORT_FAILED', 'existing session is not this history import')
+      if (receipt === undefined || observed.session.id !== sessionId || observed.session.cwd !== cwd) return errCode('WORK_IMPORT_FAILED', 'existing session is not this history import')
       // A retry must not replace a title the user has changed since the import.
       titleNeeded = !observed.events.some(event => event.type === 'session/title')
     } else {
@@ -174,7 +193,7 @@ export class HistoryService extends TypertRemoteService {
       progress.stage = 'host.preset'
       const preset = await agentPresets.resolve()
       if (preset.broken !== undefined) return errCode('WORK_PRESET_UNAVAILABLE', 'default agent preset is not usable')
-      if (canceled() || workspaceRegistry.get(request.workspaceId as WorkspaceId) !== workspace) {
+      if (canceled() || !stillCurrent()) {
         return errCode('WORK_IMPORT_CANCELED', 'history import canceled before publication')
       }
       receipt = { schemaVersion: 1, requestId: request.requestId, sourceArchiveId: request.snapshot.archiveId,
@@ -184,23 +203,37 @@ export class HistoryService extends TypertRemoteService {
       if (typeof agentDefaultModel.currentSelection !== 'function') {
         return importDiagnostic(errCode('WORK_IMPORT_FAILED', 'default model API unavailable'), progress.stage, 'agent/default-model-api-unavailable')
       }
-      const { provider, model } = agentDefaultModel.currentSelection()
+      const agentOptions = {
+        get provider() { return agentDefaultModel.currentSelection().provider },
+        get model() { return agentDefaultModel.currentSelection().model },
+        get reasoningEffort() { return agentDefaultModel.currentSelection().reasoningEffort },
+      }
       progress.stage = 'host.seed'
       const seed = seedFor(request, receipt, identity)
       progress.stage = 'host.create'
-      if (typeof agents.create !== 'function') {
+      const sessionData = ctx.get('sessionData')
+      if (sessionData === undefined) return errCode('WORK_HISTORY_SERVICE_UNAVAILABLE', 'session data unavailable',
+        { detail: { service: 'sessionData' } })
+      if (typeof agents.createFromData !== 'function') {
         return importDiagnostic(errCode('WORK_IMPORT_FAILED', 'agent creation API unavailable'), progress.stage, 'agent/create-api-unavailable')
       }
-      await agents.create({ sessionId, seed,
-        meta: { cwd: workspace.path, agentPreset: preset.id }, agentOptions: { provider, model }, signal,
-        setup: async agentCtx => {
+      // 0.3 requires mode, 0.4 accepts create for new data and rejects restore.
+      const options = {
+        mode: 'create' as const, agentOptions, signal,
+        setup: async (agentCtx: Context) => {
           progress.stage = 'host.mount'
-          try { await agentPresets.mount(agentCtx, preset.id) }
+          try {
+            installModelSelection(agentCtx)
+            await agentPresets.mount(agentCtx, preset.id)
+          }
           catch (error: unknown) { throw new ImportStageFailure('host.mount', 'WORK_PRESET_UNAVAILABLE', faultOf(error)) }
           // Factory publication and persistence follow this public setup callback.
           progress.stage = 'host.publish'
         },
-      })
+      }
+      const data = await sessionData.create(sessionId, { cwd, agentPreset: preset.id }, { seed, signal })
+      // The factory takes ownership on entry, including cancellation and setup failure.
+      await agents.createFromData(data, options)
     }
     // Cancellation after publication retains the owned session; retry finishes attachment/flush.
     if (canceled()) return errCode('WORK_IMPORT_CANCELED', 'history import published; retry retains the same session')
@@ -208,7 +241,7 @@ export class HistoryService extends TypertRemoteService {
     const resolved = await sessionController.resolveAgent(sessionId)
     if ('error' in resolved) return errCode('WORK_IMPORT_FAILED', 'imported session could not be activated')
     progress.stage = 'host.attach'
-    if (workspaceRegistry.get(workspace.id) !== workspace) return errCode('WORK_IMPORT_FAILED', 'workspace changed after publication')
+    if (!stillCurrent()) return errCode('WORK_IMPORT_FAILED', 'workspace changed after publication')
     await workspace.attachSession(sessionId)
     if (titleNeeded) {
       progress.stage = 'host.title'
@@ -222,7 +255,7 @@ export class HistoryService extends TypertRemoteService {
     await using reader = await sessionPersistence.open(sessionId, 'read', { signal })
     const saved = await reader.read(0, undefined, { signal })
     const verified = existingReceipt(saved.events, request, identity)
-    if (!verified.ok || verified.value === undefined || reader.header.cwd !== workspace.path) {
+    if (!verified.ok || verified.value === undefined || reader.header.cwd !== cwd) {
       return errCode('WORK_HISTORY_NOT_SAVED', 'native history readback did not match the source')
     }
     if (canceled()) return errCode('WORK_IMPORT_CANCELED', 'history import saved; retry adopts the same session')

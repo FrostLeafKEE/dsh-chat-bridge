@@ -12,13 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/tag/v1.0.1">下载 v1.0.1</a> ·
+  <a href="https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/tag/v1.2.0-beta.1">下载 v1.2.0-beta.1</a> ·
+  <a href="https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/tag/v1.0.1">旧版 v1.0.1</a> ·
   <a href="#安装">安装指南</a> ·
   <a href="./docs/COMPATIBILITY.md">兼容性</a> ·
   <a href="./LICENSE">MIT License</a>
 </p>
 
-> 上图是功能介绍插画。插件是独立社区项目，适用于官方 **DeepSeek Harness Desktop 0.2.0-rc.2**。
+> **1.2.0-beta.1** 是社区插件预览版，面向 DSH Desktop 0.3.0-rc.4、0.3.0-rc.5 和 0.4.0-rc.1。这里的「网页聊天」打开 chat.deepseek.com，与 DSH 自带的「聊天模式」分开。上图为功能示意。
 
 ## 从聊天到工作
 
@@ -26,7 +27,7 @@
 
 | 功能 | 使用体验 |
 | --- | --- |
-| 聊天 / 工作切换 | 主区域顶部共用切换按钮，进入聊天后可随时返回原工作会话。 |
+| 网页聊天 / 工作切换 | 主区域顶部共用切换按钮，进入聊天后可随时返回原工作会话。 |
 | 内嵌官方网页 | 在 DSH 内登录 DeepSeek 网页、打开历史对话并继续聊天。 |
 | 网页历史侧栏 | 项目列表下面显示已加载网页会话，可搜索标题、点击打开、刷新及加载更多。 |
 | 一键转工作 | 核对来源、选择目标工作区并开启快捷转换后，后续点击即可自动导入。 |
@@ -38,12 +39,12 @@
 
 ## 安装
 
-从 [v1.0.1 Release](https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/tag/v1.0.1) 下载适合你的包。本次为侧栏限高修复，超出部分在聊天记录区内部滚动。
+先在 DSH「关于」中查看版本。从下表下载适合你系统的预览包。安装示例假定文件位于下载目录。上方 v1.0.1 链接仅供旧版 0.2.0-rc.2 用户使用。
 
 | 平台 | 下载文件 | 状态 |
 | --- | --- | --- |
-| Windows | `dsh-chat-bridge-1.0.1.tgz` | 此前用户已确认转工作可用；网页列表和本次限高仍待桌面实测。 |
-| macOS Apple Silicon / Intel | `dsh-chat-bridge-1.0.1-macos.zip` | 已完成源码适配和打包，尚未实机验证。 |
+| Windows | [`dsh-chat-bridge-1.2.0-beta.1.tgz`](https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/download/v1.2.0-beta.1/dsh-chat-bridge-1.2.0-beta.1.tgz) | 待新版 Desktop 实机验证 |
+| macOS Apple Silicon / Intel | [`dsh-chat-bridge-1.2.0-beta.1-macos.zip`](https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/download/v1.2.0-beta.1/dsh-chat-bridge-1.2.0-beta.1-macos.zip) | 已完成源码适配和打包，尚未实机验证。 |
 
 ### Windows
 
@@ -51,11 +52,11 @@
 
 ```powershell
 $dsh = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd'
-$package = Join-Path $env:USERPROFILE 'Downloads\dsh-chat-bridge-1.0.1.tgz'
+$package = Join-Path $env:USERPROFILE 'Downloads\dsh-chat-bridge-1.2.0-beta.1.tgz'
 & $dsh plugin --profile desktop add $package
 ```
 
-自定义安装位置或下载目录时，修改对应路径，并确认文件已经下载到该位置。安装后重新打开 DSH。升级同样使用 `add` 命令；请使用桌面应用自带 CLI 管理 `desktop` profile。Release 同时提供 `SHA256SUMS-1.0.1.txt` 校验文件。
+自定义安装位置或下载目录时，修改对应路径，并确认文件已经下载到该位置。安装后重新打开 DSH。升级同样使用 `add` 命令；请使用桌面应用自带 CLI 管理 `desktop` profile。发布页另附 [`SHA256SUMS-1.2.0-beta.1.txt`](https://github.com/FrostLeafKEE/dsh-chat-bridge/releases/download/v1.2.0-beta.1/SHA256SUMS-1.2.0-beta.1.txt) 校验文件。
 
 ### macOS
 
@@ -75,18 +76,18 @@ $package = Join-Path $env:USERPROFILE 'Downloads\dsh-chat-bridge-1.0.1.tgz'
 
 ## 使用
 
-1. 在新会话上方选择「聊天区」，或点击侧栏下方的「聊天区」。
+1. 点击侧栏底部「网页聊天」打开官网并展开记录。也可通过「新会话」上方的菜单切换页面，再点侧栏箭头展开记录。
 2. 在内嵌官方网页完成登录，展开网页侧栏；DSH 侧栏「网页会话」会自动显示网页已加载列表，点击即可打开。可搜索标题，点击「从网页加载更多」继续载入。
 3. 点击「转为工作」，预览正文、选择已有工作区，确认采集范围及上下文提示。
 4. 点击确认后，插件保存来源并创建带历史上下文的工作会话。接着输入工作任务即可，无需再把历史发送一次。
 5. 勾选记住目标并开启一键转换后，下次点击「一键转工作」即可完成同样流程；仍可「预览后转换」或在「转换设置」中关闭快捷模式。
 
-「聊天 / 工作」按钮只切换界面。切回聊天时，原工作会话和输入草稿保留；工作历史不会自动上传到网页。侧栏「导入历史」和「档案管理」提供手动导入与导出入口。
+「网页聊天 / 工作」按钮只切换界面。切回聊天时，原工作会话和输入草稿保留；工作历史不会自动上传到网页。侧栏展开后可用「导入历史」和「档案管理」。网页版本不支持自动读取时，点击「说明」→「手动导入」。
 
 ## 当前范围
 
-- **网页侧栏读取已加载标题和链接，每 3 秒刷新。** 折叠分组或尚未加载的记录可能缺失；计数是已加载条目数。列表仅在本次运行保留，消息正文仅在明确导入或转换时保存。网页加载失败、登出或结构不支持时会清空列表并提示。
-- **v1.0.1 侧栏限高：** 聊天记录区默认最多占窗口高度的 30%，网页列表和已导入历史分别限高 15% / 12%，超出后内部滚动。小窗口、键盘焦点和 macOS 布局仍待实机确认。
+- **网页侧栏展开且页面就绪时，每 3 秒读取已加载标题和链接。** 折叠分组或尚未加载的记录可能缺失；计数是已加载条目数。列表仅在本次运行保留，消息正文仅在明确导入或转换时保存。网页加载失败、登出或结构不支持时会清空列表并提示。
+- 记录默认收起。展开后可拖动上边线调整高度（18%–45%，小窗口另有限高），双击恢复 30%。键盘可用 ↑、↓、Home、End 和 Enter。收起或隐藏窗口时暂停网页列表读取。
 
 - **采集当前已渲染分支，标记为 partial。** 长对话中尚未渲染的消息、其他分支及附件原文不会自动补全；转换前可预览核对。
 - 网页采集限定已核对的前端版本。网页升级、生成中、有未发送草稿或内容变化时，转换会停止并提示处理。
@@ -115,7 +116,7 @@ macOS 在解压目录使用：
 
 ## 开发
 
-需要 Node `^22.19.0 || >=24.0.0`，使用 npm 和仓库中的单一锁文件。
+需要 Node `^24.22.3 || >=26.13.1`，使用 npm 和仓库中的单一锁文件。
 
 ```sh
 git clone https://github.com/FrostLeafKEE/dsh-chat-bridge.git
@@ -128,7 +129,7 @@ python scripts/pack-macos.py
 
 源码、测试、夹具和打包脚本保留在仓库中；`node_modules/`、`lib/`、缓存及 `dist/` 构建产物不提交。发布包从 GitHub Releases 下载。
 
-v1.0.1 的构建及安装包检查见 [补丁版检查记录](./docs/RELEASE-1.0.1.md)。本次未新增或运行测试。历史 v1.0.0 检查为 **20 个测试文件 / 191 个用例通过**，另含类型检查、lint 和构建；详见 [v1.0.0 检查记录](./docs/RELEASE-1.0.0.md)。合成 DOM、服务替身与包检查不能代替 Electron 或 macOS 实机验收。
+运行 `npm run verify` 可检查代码和合成用例。桌面端登录、真实会话导入和 macOS 安装需要另行[实机验收](./docs/MANUAL-CHECKS.md)。
 
 ## 许可与致谢
 

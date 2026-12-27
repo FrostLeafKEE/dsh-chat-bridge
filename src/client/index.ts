@@ -44,7 +44,7 @@ import { HISTORY_NAMESPACE, HISTORY_REMOTE, type HistoryRemote } from '../shared
 import { openArchiveRepository } from '../storage/indexeddb-repository'
 import { createTransferPreferenceStore } from '../storage/transfer-preferences'
 import { ChatBridgePanel, type ChatBridgePanelFace } from './components/ChatBridgePanel'
-import { ChatEntry, type ChatEntryFace } from './components/SidebarEntry'
+import { ChatEntry, type ChatEntryFace, SessionModeRow, type SessionModeFace } from './components/SidebarEntry'
 import { downloadTextFile } from './download'
 import { DICTIONARIES, NS } from './locales'
 import { ChatBridgeController, defaultRequestId } from './state/controller'
@@ -67,6 +67,7 @@ export async function apply(ctx: ClientContext): Promise<void> {
   ctx.effect(() => installStyles(), 'dsh-chat-bridge: stylesheet')
 
   const carrier = createDesktopWebCarrier()
+  carrier.history.setVisible(false)
   const translate = ctx.locale.bind(NS)
   const controller = new ChatBridgeController({
     // Storage failure is surfaced, never downgraded to a memory repository: a
@@ -85,7 +86,8 @@ export async function apply(ctx: ClientContext): Promise<void> {
       // This namespace is mounted by this very plugin, so requiring it in
       // `inject` would prevent apply() from ever reaching $mount(). Cordis
       // exposes get() for this dynamic lookup; a property read requires inject.
-      const history = ctx.get(`remote.${HISTORY_NAMESPACE}`) as HistoryRemote | undefined
+      // Cordis 4.3 registers flat remote keys. 4.2 uses dotted names.
+      const history = (ctx.get(`remote:${HISTORY_NAMESPACE}`) ?? ctx.get(`remote.${HISTORY_NAMESPACE}`)) as HistoryRemote | undefined
       return sessions === undefined || workspaces === undefined || conversation === undefined || navigation === undefined
         ? createPendingWorkImporter(repository)
         : createNativeWorkImporter(repository, { sessions, workspaces, conversation, navigation,
@@ -97,7 +99,19 @@ export async function apply(ctx: ClientContext): Promise<void> {
     newRequestId: defaultRequestId,
   })
   ctx.effect(() => () => { controller.dispose() }, 'dsh-chat-bridge: controller')
-  ctx.effect(() => installDesktopLayout(ctx, controller, carrier), 'dsh-chat-bridge: desktop chrome')
+  ctx.effect(() => installDesktopLayout(ctx, controller), 'dsh-chat-bridge: desktop chrome')
+
+  if (carrier.capability.state === 'available') {
+    const modeFace: SessionModeFace = {
+      controller,
+      isWebChat: () => ctx.layout.panelInfo.getSnapshot().activePanelId === PANEL_ID,
+      subscribePanel: listener => ctx.layout.panelInfo.subscribe(listener),
+    }
+    ctx.slots.inject('sidebar.session.action', () => ctx.slots.register({
+      name: 'sidebar.session.action', id: PANEL_ID, order: 0, locale: NS,
+      inject: () => modeFace,
+    }, SessionModeRow))
+  }
 
   // `slots.inject` waits for the parent's declaration, so activation order
   // between this plugin and the layout/sidebar shells does not matter.

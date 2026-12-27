@@ -7,9 +7,9 @@ import { ErrorBanner } from './Notices'
 import { BridgeIcon } from './BridgeIcon'
 
 /** Controls live in the panel header, keeping the entire canvas for the guest. */
-export function WebChatActions({ t, carrier, onCapture, onReview, onSettings, quickEnabled = false, captureDisabled = false }: {
+export function WebChatActions({ t, carrier, onCapture, onReview, onSettings, onImport, quickEnabled = false, captureDisabled = false }: {
   t: Translate; carrier: PresentedWebCarrier; onCapture?: () => void; onReview?: () => void; onSettings?: () => void
-  quickEnabled?: boolean; captureDisabled?: boolean
+  onImport: () => void; quickEnabled?: boolean; captureDisabled?: boolean
 }): ReactNode {
   const state = useSyncExternalStore(carrier.subscribe, carrier.getSnapshot)
   return <div className="dshcb-web-controls">
@@ -27,6 +27,10 @@ export function WebChatActions({ t, carrier, onCapture, onReview, onSettings, qu
       <summary className="dshcb-button dshcb-button-subtle"><BridgeIcon name="info" />{t('web.info')}</summary>
       <div className="dshcb-web-help-popover">
         <p>{t('web.sessionNote')}</p><p>{t('panel.basicNote')}</p>
+        <button className="dshcb-button" type="button" disabled={captureDisabled} onClick={event => {
+          event.currentTarget.closest('details')?.removeAttribute('open')
+          onImport()
+        }}><BridgeIcon name="upload" />{t('capture.manual')}</button>
       </div>
     </details>
   </div>

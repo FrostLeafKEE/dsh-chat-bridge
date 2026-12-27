@@ -1,8 +1,8 @@
-# dsh-chat-bridge 1.0.1 — handoff
+# dsh-chat-bridge 1.2.0-beta.1 — handoff
 
 ## 1. Project identity
 
-Independent MIT plugin for official DeepSeek Harness Desktop 0.2.0-rc.2. Public source contains development support; GitHub Releases contain installation artifacts. No official desktop source changes are required.
+Independent MIT plugin for official DeepSeek Harness Desktop 0.3.0-rc.4, 0.3.0-rc.5 and 0.4.0-rc.1. Public source contains development support; GitHub Releases contain installation artifacts. No official desktop source changes are required.
 
 ## 2. Completed behavior
 
@@ -27,15 +27,17 @@ Manual archives remain schema v1; webpage captures schema v2 and partial. Indexe
 
 ## 6. UI ownership and cleanup
 
-Public main and sidebar.footer.action slots. Native chrome additions use documented semantic anchors; main.conversation wrapping is explicit. CSS stays plugin-scoped. Lease, request, timer, listener, observer, native seat and menu cleanup must remain complete.
+Public main, sidebar.session.action and sidebar.footer.action slots. Native chrome additions use documented semantic anchors; main.conversation wrapping is explicit. CSS stays plugin-scoped. Lease, request, timer, listener, observer, native seat and menu cleanup must remain complete.
 
 ## 7. Verification
+
+The 1.2.0-beta.1 build passed npm run verify on Node 24.22.3 with the 0.4.0-rc.1 SDK, including type checking, lint, bundling and 194 synthetic tests in 20 files. Separate 0.3.0-rc.4 and 0.3.0-rc.5 builds produced byte-identical Host and Client JavaScript. The Host entry loaded in Node with all three SDKs. Live Desktop, account, website and Mac acceptance remain pending.
 
 2026-10-02: npm run verify passed types, lint, declarations, Host/Client build and 191 tests across 20 files. Website list tests execute the stringified DOM reader, exercise guest validation, navigation/login cancellation, polling, escaping and native navigation. These use synthetic DOM and services, not live Electron acceptance.
 
 ## 8. Distribution
 
-Version is 1.0.1 throughout the package, diagnostics and bilingual UI badges. Diagnostics still recognize 1.0.0 and alpha.5–12 when forwarding earlier Host results. npm run pack builds the portable .tgz; scripts/pack-macos.py creates a ZIP with the identical tarball and Bash installation helpers. private:true blocks accidental npm publication. Generated artifacts and caches are ignored. README.md and README.en.md provide clickable language badges and a concept illustration. The release includes SHA256SUMS-1.0.1.txt.
+Version is 1.2.0-beta.1 throughout the package, diagnostics and bilingual UI badges. Diagnostics still recognize 1.0.1, 1.0.0 and alpha.5–12 when forwarding earlier Host results. npm run pack builds the portable .tgz; scripts/pack-macos.py creates a ZIP with the identical tarball and Bash installation helpers. private:true blocks accidental npm publication. Generated artifacts and caches are ignored. README.md and README.en.md provide clickable language badges and a concept illustration. Use the v1.2.0-beta.1 GitHub prerelease assets for this build.
 
 ## 9. Remaining limits
 
@@ -52,3 +54,7 @@ Adopted the submitted sidebar cap idea in the source stylesheet: the entire chat
 This bounds the plugin's footer contribution without altering host layout. It adds no resize handle, collapse preference, account storage, runtime listeners or dependencies. The supplied login-copying patch was reviewed separately and was not adopted. Installation guides and distribution names now use 1.0.1; the prior 1.0.0 release remains a historical baseline.
 
 2026-10-12: the sidebar source build passed declaration compilation and Host/Client bundling. Release preparation uses a fresh build and package audit, recorded in RELEASE-1.0.1.md. No tests were added or run for this change; real Desktop small-window, long-list, keyboard-focus and macOS checks remain pending (MANUAL-CHECKS.md L3).
+
+## 12. 1.2.0-beta.1 migration
+
+Use the SDK in the lockfile for 0.4 and isolated builds for the two 0.3 targets. See CONTRACTS §27. The Web chat picker preserves the native New Session control. The footer starts collapsed and pauses polling while hidden. The managed guest remains ephemeral. Recheck the official frontend before updating DOM selectors. Public requests returned HTTP 429, which does not establish a change of frontend. No installed application, account data or daily profile was modified.

@@ -4,6 +4,7 @@ import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import { describe, expect, it, vi } from 'vitest'
 // oxlint-disable-next-line typescript/no-extraneous-class -- Stand-in base constructor isolates public service registration.
 vi.mock('@deepseek-ai/dsh-typert-protocol', () => ({ TypertRemoteService: class {} }))
+vi.mock('@deepseek-ai/dsh-agent', () => ({ installModelSelection: vi.fn() }))
 import { HistoryService } from '../src/host/history-service'
 import { buildImport } from '../src/import/build-snapshot'
 import { historySessionId, HISTORY_SOURCE, type HistoryImportRequest } from '../src/shared/history-rpc'
@@ -18,12 +19,13 @@ async function fixture() {
   const workspace = { id: 'workspace-1', path: '/synthetic/workspace', attachSession: vi.fn(async () => {}) }
   const services = {
     sessions: { get: vi.fn(() => present ? {} : undefined), flush: vi.fn(async () => true) },
-    agents: { create: vi.fn(async (options: { seed: SessionEvent[]; setup(ctx: unknown): Promise<void> }) => {
-      await options.setup({}); events = structuredClone(options.seed); present = true
+    sessionData: { create: vi.fn(async (_id: string, _meta: unknown, options: { seed: SessionEvent[] }) => options) },
+    agents: { createFromData: vi.fn(async (data: { seed: SessionEvent[] }, options: { setup(ctx: unknown): Promise<void> }) => {
+      await options.setup({}); events = structuredClone(data.seed); present = true
     }) },
     workspaceRegistry: { get: vi.fn(() => workspace) },
+    sessionQuery: { readSession: vi.fn(async (id: string) => ({ events, session: { id, cwd: workspace.path } })) },
     sessionController: {
-      inspect: vi.fn(async () => ({ events, meta: { cwd: workspace.path } })),
       resolveAgent: vi.fn(async () => ({ agent: { session: {} } })),
       rename: vi.fn(async (input: { title: string }) => ({ title: input.title })),
     },
@@ -60,27 +62,39 @@ describe('native history publication', () => {
     expect(services.workspaceRegistry.get).toHaveBeenCalledWith(request.workspaceId)
     expect(services.agentPresets.mount).toHaveBeenCalledOnce()
   })
+  it('uses the registered default environment directory on Desktop 0.4', async () => {
+    const { run, services } = await fixture()
+    const registry = services.workspaceRegistry
+    const workspace = registry.get()
+    const mainDirectory = vi.fn(() => workspace.path)
+    Object.assign(registry, { environments: { mainDirectory } })
+    Object.assign(workspace, { defaultEnvironmentId: 'env-test' })
+    const receipt = expectOk(await run())
+    expect(mainDirectory).toHaveBeenCalledWith('env-test')
+    expect(services.sessionData.create).toHaveBeenCalledWith(receipt.nativeSessionId,
+      { cwd: workspace.path, agentPreset: 'standard' }, expect.objectContaining({ seed: expect.any(Array) }))
+  })
   it('coalesces concurrent requests and retries without appending history or creating a second agent', async () => {
     const { run, services } = await fixture()
     const [first, second] = await Promise.all([run(), run()])
     expect(first).toEqual(second)
     expectOk(first)
     expectOk(await run())
-    expect(services.agents.create).toHaveBeenCalledOnce()
-    expect(services.sessionController.inspect).toHaveBeenCalledOnce()
+    expect(services.agents.createFromData).toHaveBeenCalledOnce()
+    expect(services.sessionQuery.readSession).toHaveBeenCalledOnce()
   })
   it('rejects reuse of a request id with a different source snapshot', async () => {
     const { run, request, services } = await fixture()
     expectOk(await run())
     expectErr(await run({ ...request, snapshot: { ...request.snapshot, title: 'Different title' } }), 'ARCHIVE_CORRUPTED')
-    expect(services.agents.create).toHaveBeenCalledOnce()
+    expect(services.agents.createFromData).toHaveBeenCalledOnce()
   })
   it('stops before creation for canceled requests and fingerprint tampering', async () => {
     const { run, request, services } = await fixture()
     const aborted = new AbortController(); aborted.abort()
     expectErr(await run(request, aborted.signal), 'WORK_IMPORT_CANCELED')
     expectErr(await run({ ...request, snapshot: { ...request.snapshot, fingerprint: '0'.repeat(64) } }), 'ARCHIVE_CORRUPTED')
-    expect(services.agents.create).not.toHaveBeenCalled()
+    expect(services.agents.createFromData).not.toHaveBeenCalled()
   })
   it('does not report success without a durability barrier, and retries the existing session', async () => {
     const { run, services } = await fixture()
@@ -88,7 +102,7 @@ describe('native history publication', () => {
     expectErr(await run(), 'WORK_HISTORY_NOT_SAVED')
     expect(services.sessionPersistence.open).not.toHaveBeenCalled()
     expectOk(await run())
-    expect(services.agents.create).toHaveBeenCalledOnce()
+    expect(services.agents.createFromData).toHaveBeenCalledOnce()
   })
   it('rejects mismatched actual storage readback', async () => {
     const { run, services } = await fixture()
@@ -102,7 +116,7 @@ describe('native history publication', () => {
     services.agentPresets.mount.mockImplementationOnce(async () => { abort.abort() })
     expectErr(await run(request, abort.signal), 'WORK_IMPORT_CANCELED')
     expectOk(await run())
-    expect(services.agents.create).toHaveBeenCalledOnce()
+    expect(services.agents.createFromData).toHaveBeenCalledOnce()
   })
   it('sanitizes thrown errors and records the failing stage', async () => {
     const { run, services } = await fixture()
@@ -116,6 +130,6 @@ describe('native history publication', () => {
     const { run, dispose, services } = await fixture()
     dispose.forEach(fn => fn())
     expectErr(await run(), 'WORK_IMPORT_CANCELED')
-    expect(services.agents.create).not.toHaveBeenCalled()
+    expect(services.agents.createFromData).not.toHaveBeenCalled()
   })
 })
